@@ -125,3 +125,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Redirect staff users to our custom dashboard after standard login when no "next" is given
 LOGIN_REDIRECT_URL = '/dashboard/'
+
+# Cloudinary media storage
+import os
+INSTALLED_APPS += ['cloudinary_storage', 'cloudinary']
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"
+        if os.environ.get("CLOUDINARY_URL")
+        else "django.core.files.storage.FileSystemStorage"
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}

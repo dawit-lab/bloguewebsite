@@ -11,3 +11,6 @@ python-decouple
 whitenoise
 
 gunicorn
+
+cloudinary
+django-cloudinary-storage
