@@ -1,0 +1,38 @@
+{% load blog_extras %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination-wrap" aria-label="Blog pagination">
+    <p class="pagination-summary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="{% querystring page=page_obj.previous_page_number %}" class="page-btn page-nav" aria-label="Previous page">
+                {% icon 'chevron-left' size=16 %} <span>Prev</span>
+            </a>
+        {% else %}
+            <span class="page-btn page-nav disabled" aria-disabled="true">
+                {% icon 'chevron-left' size=16 %} <span>Prev</span>
+            </span>
+        {% endif %}
+
+        {% page_range page_obj as pages %}
+        {% for p in pages %}
+            {% if p == page_obj.paginator.ELLIPSIS %}
+                <span class="page-ellipsis" aria-hidden="true">…</span>
+            {% elif p == page_obj.number %}
+                <span class="page-btn current" aria-current="page">{{ p }}</span>
+            {% else %}
+                <a href="{% querystring page=p %}" class="page-btn">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}" class="page-btn page-nav" aria-label="Next page">
+                <span>Next</span> {% icon 'chevron-right' size=16 %}
+            </a>
+        {% else %}
+            <span class="page-btn page-nav disabled" aria-disabled="true">
+                <span>Next</span> {% icon 'chevron-right' size=16 %}
+            </span>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

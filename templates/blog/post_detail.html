@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+
+{% block title %}{{ post.title }} — Inkwell{% endblock %}
+{% block page_id %}post{% endblock %}
+
+{% block content %}
+<article class="post-page">
+    <!-- Article header -->
+    <header class="post-header">
+        <div class="container-narrow">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{% url 'blog:home' %}">Home</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ post.title|truncatewords:5 }}</span>
+            </nav>
+
+            {% if not post.is_published %}
+                <div class="draft-notice">
+                    {% icon 'eye' size=16 %} Staff preview — this post is currently a draft and hidden from public readers.
+                </div>
+            {% endif %}
+
+            <div class="post-header-badges">
+                <a href="{{ post.category.get_absolute_url }}" class="cat-badge" style="--cat-color: {{ post.category.slug|cat_color }}">
+                    {{ post.category.name }}
+                </a>
+                <span class="meta-readtime">{% icon 'clock' size=14 %} {{ post.read_time }} min read</span>
+                <span class="meta-readtime">{% icon 'message' size=14 %} {{ comment_count }} {% if comment_count == 1 %}comment{% else %}comments{% endif %}</span>
+            </div>
+
+            <h1 class="post-title">{{ post.title }}</h1>
+            <p class="post-lead">{{ post.excerpt }}</p>
+
+            <div class="post-byline">
+                <div class="byline-author">
+                    <span class="avatar avatar-lg" style="background: {{ post.display_author|avatar_color }}">{{ post.display_author|initials }}</span>
+                    <div>
+                        <strong>{{ post.display_author }}</strong>
+                        <span>{{ post.created_at|date:"F j, Y" }} · {% if post.updated_at != post.created_at %}Updated {{ post.updated_at|date:"M j" }}{% else %}Published{% endif %}</span>
+                    </div>
+                </div>
+                <div class="byline-actions">
+                    <button type="button" class="btn btn-ghost btn-sm copy-link-btn" data-url="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+                        {% icon 'globe' size=15 %} <span class="copy-label">Copy link</span>
+                    </button>
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:blog_post_change' post.pk %}" class="btn btn-ghost btn-sm">
+                            {% icon 'edit' size=15 %} Edit post
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cover image -->
+    {% if post.cover_image %}
+        <div class="container-article">
+            <figure class="post-cover">
+                <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+            </figure>
+        </div>
+    {% endif %}
+
+    <!-- Article body + aside -->
+    <div class="container-article post-body-layout">
+        <div class="article-main">
+            <div class="prose">
+                {{ post.content|render_body }}
+            </div>
+
+            <!-- Tags -->
+            {% if post.tags.all %}
+                <div class="article-tags">
+                    <span class="article-tags-label">{% icon 'tag' size=16 %} Tagged</span>
+                    {% for tag in post.tags.all %}
+                        <a href="{{ tag.get_absolute_url }}" class="tag-chip">#{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Share / back strip -->
+            <div class="article-share-bar">
+                <a href="{{ post.category.get_absolute_url }}" class="btn btn-ghost btn-sm">
+                    {% icon 'arrow-left' size=15 %} More in {{ post.category.name }}
+                </a>
+                <a href="#comments" class="btn btn-primary btn-sm">
+                    {% icon 'message' size=15 %} Join the conversation ({{ comment_count }})
+                </a>
+            </div>
+
+            <!-- Comments section -->
+            <section class="comments-section" id="comments">
+                <div class="comments-head">
+                    <h2>Conversation <span class="count-badge">{{ comment_count }}</span></h2>
+                    <p>Thoughtful notes from fellow readers. Every comment is reviewed before it appears.</p>
+                </div>
+
+                <div class="comment-list">
+                    {% for comment in comments %}
+                        <article class="comment-item">
+                            <span class="avatar comment-avatar" style="background: {{ comment.name|avatar_color }}">{{ comment.name|initials }}</span>
+                            <div class="comment-content">
+                                <div class="comment-meta">
+                                    <strong>{{ comment.name }}</strong>
+                                    <span class="comment-date">{{ comment.created_at|date:"M j, Y · g:i A" }}</span>
+                                </div>
+                                <p class="comment-body">{{ comment.body|linebreaksbr }}</p>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="comment-empty">
+                            <div class="note-icon">{% icon 'message' size=22 %}</div>
+                            <h3>The conversation starts with you</h3>
+                            <p>No comments yet. Share a thought, ask a question, or tell us what resonated below.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Comment form -->
+                <div class="comment-form-card">
+                    <div class="comment-form-head">
+                        <h3>Leave a comment</h3>
+                        <span class="moderation-pill">{% icon 'check-circle' size=14 %} Moderated for quality</span>
+                    </div>
+
+                    <form method="post" action="{% url 'blog:add_comment' post.slug %}" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="form-alert">
+                                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="form-row-two">
+                            <div class="form-field {% if form.name.errors %}has-error{% endif %}">
+                                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <ul class="field-errors">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                                {% endif %}
+                            </div>
+                            <div class="form-field {% if form.email.errors %}has-error{% endif %}">
+                                <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <ul class="field-errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="field-help">{{ form.email.help_text }}</p>
+
+                        <div class="form-field {% if form.body.errors %}has-error{% endif %}">
+                            <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+                            {{ form.body }}
+                            {% if form.body.errors %}
+                                <ul class="field-errors">{% for e in form.body.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-submit-row">
+                            <p class="form-note">Your email stays private. Comments appear after approval.</p>
+                            <button type="submit" class="btn btn-primary">
+                                Post comment {% icon 'send' size=16 %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sticky article sidebar -->
+        <aside class="sidebar article-aside">
+            <div class="widget author-widget">
+                <span class="widget-eyebrow">Written by</span>
+                <div class="author-widget-top">
+                    <span class="avatar avatar-lg" style="background: {{ post.display_author|avatar_color }}">{{ post.display_author|initials }}</span>
+                    <div>
+                        <h3>{{ post.display_author }}</h3>
+                        <span>Contributing writer</span>
+                    </div>
+                </div>
+                <p>Exploring the intersection of craft, technology, and everyday life here at Inkwell.</p>
+            </div>
+
+            {% if related_posts %}
+                <div class="widget">
+                    <h3 class="widget-title">{% icon 'book-open' size=16 %} Related reads</h3>
+                    <ul class="related-mini-list">
+                        {% for rel in related_posts %}
+                            <li>
+                                <a href="{{ rel.get_absolute_url }}">
+                                    {% if rel.cover_image %}
+                                        <img src="{{ rel.cover_image.url }}" alt="" class="related-thumb">
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ rel.title }}</strong>
+                                        <span>{{ rel.read_time }} min read</span>
+                                    </div>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div class="widget">
+                <h3 class="widget-title">{% icon 'folder' size=16 %} Keep exploring</h3>
+                <ul class="cat-list">
+                    {% for cat in nav_categories %}
+                        <li>
+                            <a href="{{ cat.get_absolute_url }}" class="cat-list-item {% if cat.id == post.category_id %}active{% endif %}">
+                                <span class="cat-list-label">
+                                    <span class="cat-dot" style="background: {{ cat.slug|cat_color }}"></span>
+                                    {{ cat.name }}
+                                </span>
+                                <span class="count-pill">{{ cat.published_count }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:'Inkwell Admin' }}{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+<meta name="ink-pending-comments" content="{{ pending_comments_count|default:0 }}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} inkwell-admin{% endblock %}
+
+{# Load custom theme AFTER Django's base/responsive stylesheets so it always wins. #}
+{% block responsive %}
+    {{ block.super }}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/admin_custom.css' %}">
+{% endblock %}
+
+{% block branding %}
+    <div class="ink-brand">
+        <span class="ink-brand-mark" aria-hidden="true">I</span>
+        <div id="site-name">
+            <a href="{% url 'admin:index' %}">Inkwell<span class="ink-dot">.</span> <span class="ink-brand-sub">Studio</span></a>
+        </div>
+    </div>
+    {% if user.is_anonymous %}
+        {% include "admin/color_theme_toggle.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block usertools %}
+    {% if has_permission %}
+        <div id="user-tools">
+            <span class="ink-welcome">{% translate 'Welcome,' %} <strong>{{ user.get_short_name|default:user.username }}</strong></span>
+            {% if site_url %}
+                <a href="{{ site_url }}" class="ink-ut-link">{% translate 'View site' %}</a>
+            {% endif %}
+            <a href="{% url 'blog:dashboard' %}" class="ink-ut-link ink-ut-pill">Studio Dashboard</a>
+            {% if user.has_usable_password %}
+                <a href="{% url 'admin:password_change' %}" class="ink-ut-link">{% translate 'Change password' %}</a>
+            {% endif %}
+            <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+                {% csrf_token %}
+                <button type="submit">{% translate 'Log out' %}</button>
+            </form>
+            {% include "admin/color_theme_toggle.html" %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block nav-breadcrumbs %}
+    {% if not is_popup %}
+        <div class="ink-breadcrumb-bar">
+            <nav aria-label="{% translate 'Breadcrumbs' %}" class="ink-breadcrumb-nav">
+                {% block breadcrumbs %}
+                    <ol class="breadcrumbs">
+                        <li><a href="{% url 'admin:index' %}">{% translate 'Home' %}</a></li>
+                        {% if title %}<li aria-current="page">{{ title }}</li>{% endif %}
+                    </ol>
+                {% endblock %}
+            </nav>
+            <div class="ink-breadcrumb-actions">
+                <a href="{% url 'blog:dashboard' %}" class="ink-bc-action">Studio Dashboard</a>
+                {% if perms.blog.add_post %}
+                    <a href="{% url 'admin:blog_post_add' %}" class="ink-bc-action ink-bc-primary">+ New Post</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}
+    <div class="ink-footer-inner">
+        <span>Inkwell Studio · Editorial content management</span>
+        <a href="{% url 'blog:home' %}" target="_blank" rel="noopener">Visit Inkwell journal ↗</a>
+    </div>
+{% endblock %}
+
+{% block extrabody %}
+    {{ block.super }}
+    <script src="{% static 'js/admin_custom.js' %}" defer></script>
+{% endblock %}

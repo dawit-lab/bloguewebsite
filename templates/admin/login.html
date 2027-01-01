@@ -1,0 +1,93 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}Sign in | Inkwell Studio{% endblock %}
+
+{% block extrastyle %}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login ink-login{% endblock %}
+
+{% block usertools %}{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block branding %}
+    <div class="ink-brand">
+        <span class="ink-brand-mark" aria-hidden="true">I</span>
+        <div id="site-name"><a href="{% url 'blog:home' %}">Inkwell<span class="ink-dot">.</span> <span class="ink-brand-sub">Studio</span></a></div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="ink-login-wrap" id="content-main">
+    <div class="ink-login-card">
+        <div class="ink-login-aside">
+            <div class="ink-login-brand-lg">
+                <span class="ink-brand-mark ink-brand-mark-lg">I</span>
+                <span>Inkwell<span class="ink-dot">.</span></span>
+            </div>
+            <h2>A calm home for your ideas.</h2>
+            <p>Publish stories, curate topics, and nurture a thoughtful community — all from one beautifully simple studio.</p>
+            <div class="ink-login-badges">
+                <span>Stories &amp; drafts</span>
+                <span>Comment moderation</span>
+                <span>One-click publishing</span>
+            </div>
+            <a href="{% url 'blog:home' %}" class="ink-back-site">← Back to public blog</a>
+        </div>
+
+        <div class="ink-login-form-col">
+            <span class="ink-login-eyebrow">Staff access</span>
+            <h3 class="ink-login-heading">Sign in to Inkwell Studio</h3>
+            <p class="ink-login-sub">Enter your staff credentials to continue.</p>
+
+            {% if form.errors and not form.non_field_errors %}
+                <p class="errornote">{% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}</p>
+            {% endif %}
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="errornote">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <p class="errornote">
+                    {% blocktranslate trimmed %}
+                        You are authenticated as {{ username }}, but are not authorized to
+                        access this page. Would you like to login to a different account?
+                    {% endblocktranslate %}
+                </p>
+            {% endif %}
+
+            <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+                <div class="form-row">
+                    {{ form.username.errors }}
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                </div>
+                <div class="form-row">
+                    {{ form.password.errors }}
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    <input type="hidden" name="next" value="{{ next }}">
+                </div>
+                {% url 'admin_password_reset' as password_reset_url %}
+                {% if password_reset_url %}
+                    <div class="password-reset-link">
+                        <a href="{{ password_reset_url }}">{% translate 'Forgotten your login credentials?' %}</a>
+                    </div>
+                {% endif %}
+                <div class="submit-row">
+                    <input type="submit" value="Sign in to Studio →">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

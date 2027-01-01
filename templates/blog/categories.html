@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+
+{% block title %}Categories — Inkwell{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'blog:home' %}">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Categories</span>
+        </nav>
+        <span class="eyebrow">Thematic shelves</span>
+        <h1 class="page-hero-title">Explore by category</h1>
+        <p class="page-hero-desc">Six curated shelves of essays, practical guides, and field notes. Pick a thread and follow it deeper.</p>
+    </div>
+</section>
+
+<section class="section section-tight-top">
+    <div class="container">
+        <div class="category-cards-grid">
+            {% for item in category_cards %}
+                <article class="category-tile reveal" style="--cat-color: {{ item.category.slug|cat_color }}">
+                    <div class="category-tile-head">
+                        <div class="category-tile-icon">{% icon 'folder' size=24 %}</div>
+                        <span class="count-badge">{{ item.category.post_count }} {% if item.category.post_count == 1 %}story{% else %}stories{% endif %}</span>
+                    </div>
+                    <h2 class="category-tile-title">
+                        <a href="{{ item.category.get_absolute_url }}">{{ item.category.name }}</a>
+                    </h2>
+
+                    {% if item.recent_posts %}
+                        <ul class="category-recent-list">
+                            {% for recent in item.recent_posts %}
+                                <li>
+                                    <a href="{{ recent.get_absolute_url }}">
+                                        <span>{{ recent.title }}</span>
+                                        {% icon 'arrow-up-right' size=14 %}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted-text">New essays coming soon.</p>
+                    {% endif %}
+
+                    <a href="{{ item.category.get_absolute_url }}" class="category-tile-cta">
+                        Explore {{ item.category.name }} {% icon 'arrow-right' size=16 %}
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+
+        <!-- Tag directory -->
+        <div class="tag-directory">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">By keyword</span>
+                    <h2 class="section-title">Browse by tag</h2>
+                </div>
+            </div>
+            <div class="tag-cloud tag-cloud-lg">
+                {% for tag in nav_tags %}
+                    <a href="{{ tag.get_absolute_url }}" class="tag-chip">#{{ tag.name }} <span class="tag-count">{{ tag.published_count }}</span></a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

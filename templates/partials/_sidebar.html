@@ -1,0 +1,52 @@
+{% load blog_extras %}
+<aside class="sidebar" aria-label="Blog sidebar">
+    <!-- Search widget -->
+    <div class="widget">
+        <h3 class="widget-title">{% icon 'search' size=16 %} Search</h3>
+        <form action="{% url 'blog:search' %}" method="get" class="widget-search" role="search">
+            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search titles, topics…" aria-label="Search blog">
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        </form>
+    </div>
+
+    <!-- Categories widget -->
+    <div class="widget">
+        <div class="widget-head-row">
+            <h3 class="widget-title">{% icon 'folder' size=16 %} Categories</h3>
+            <a href="{% url 'blog:category_list' %}" class="widget-link">All</a>
+        </div>
+        <ul class="cat-list">
+            {% for cat in nav_categories %}
+                <li>
+                    <a href="{{ cat.get_absolute_url }}" class="cat-list-item {% if active_category.id == cat.id %}active{% endif %}">
+                        <span class="cat-list-label">
+                            <span class="cat-dot" style="background: {{ cat.slug|cat_color }}"></span>
+                            {{ cat.name }}
+                        </span>
+                        <span class="count-pill">{{ cat.published_count }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Tags widget -->
+    <div class="widget">
+        <h3 class="widget-title">{% icon 'tag' size=16 %} Popular topics</h3>
+        <div class="tag-cloud">
+            {% for tag in nav_tags %}
+                <a href="{{ tag.get_absolute_url }}" class="tag-chip {% if active_tag.id == tag.id %}active{% endif %}">#{{ tag.name }}</a>
+            {% empty %}
+                <p class="muted-text">No tags yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Editorial note card -->
+    <div class="widget widget-note">
+        <div class="note-icon">{% icon 'feather' size=20 %}</div>
+        <h3>A quiet corner for curious minds</h3>
+        <p>New essays on craft, code, and slow living. Pull up a chair and stay a while.</p>
+        <a href="{% url 'blog:about' %}" class="note-link">Our story {% icon 'arrow-right' size=15 %}</a>
+    </div>
+</aside>

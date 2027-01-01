@@ -1,0 +1,186 @@
+{% load static blog_extras %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Inkwell — Stories, Ideas &amp; Craft{% endblock %}</title>
+    <meta name="description" content="Inkwell is an independent journal of design, code, culture, and slow living — thoughtful essays for curious minds.">
+    <script>
+        /* Apply saved/preferred theme before paint to avoid flashing. */
+        (function () {
+            try {
+                var saved = localStorage.getItem('inkwell-theme');
+                var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D1492B'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-style='italic' font-weight='700' text-anchor='middle' fill='%23FAF7F2'%3EI%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}default{% endblock %}">
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+    <!-- Sticky glassmorphic navigation -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="{% url 'blog:home' %}" class="brand" aria-label="Inkwell home">
+                <span class="brand-mark" aria-hidden="true">I</span>
+                <span class="brand-name">Inkwell<span class="brand-dot">.</span></span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary">
+                <a href="{% url 'blog:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+                <div class="nav-dropdown">
+                    <a href="{% url 'blog:category_list' %}" class="nav-link {% if request.resolver_match.url_name == 'category_list' or request.resolver_match.url_name == 'category_detail' %}active{% endif %}">
+                        Categories {% icon 'chevron-right' size=13 css_class='chev-down' %}
+                    </a>
+                    <div class="dropdown-menu">
+                        <a href="{% url 'blog:category_list' %}" class="dropdown-all">All categories {% icon 'arrow-up-right' size=14 %}</a>
+                        {% for cat in nav_categories %}
+                            <a href="{{ cat.get_absolute_url }}" class="dropdown-item">
+                                <span class="cat-dot" style="background: {{ cat.slug|cat_color }}"></span>
+                                <span>{{ cat.name }}</span>
+                                <span class="dropdown-count">{{ cat.published_count }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <a href="{% url 'blog:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+            </nav>
+
+            <div class="nav-actions">
+                <form action="{% url 'blog:search' %}" method="get" class="nav-search" role="search">
+                    {% icon 'search' size=15 css_class='nav-search-icon' %}
+                    <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search stories…" aria-label="Search stories">
+                </form>
+                <button type="button" class="icon-btn theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle light / dark theme">
+                    <span class="theme-icon-light">{% icon 'moon' size=18 %}</span>
+                    <span class="theme-icon-dark">{% icon 'sun' size=18 %}</span>
+                </button>
+                {% if user.is_staff %}
+                    <a href="{% url 'blog:dashboard' %}" class="btn btn-sm btn-dark nav-studio-btn">
+                        {% icon 'grid' size=15 %} Studio
+                    </a>
+                {% endif %}
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <span class="menu-open-icon">{% icon 'menu' size=22 %}</span>
+                    <span class="menu-close-icon">{% icon 'x' size=22 %}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile slide-down menu -->
+        <div class="mobile-menu" id="mobileMenu" hidden>
+            <div class="container mobile-menu-inner">
+                <form action="{% url 'blog:search' %}" method="get" class="mobile-search" role="search">
+                    {% icon 'search' size=16 %}
+                    <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search stories…" aria-label="Search stories">
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                </form>
+                <div class="mobile-nav-links">
+                    <a href="{% url 'blog:home' %}">Home</a>
+                    <a href="{% url 'blog:category_list' %}">Categories</a>
+                    <a href="{% url 'blog:about' %}">About</a>
+                    <a href="{% url 'blog:search' %}">Search archive</a>
+                    {% if user.is_staff %}
+                        <a href="{% url 'blog:dashboard' %}">Studio Dashboard</a>
+                        <a href="{% url 'admin:index' %}">Admin Panel</a>
+                    {% endif %}
+                </div>
+                <div class="mobile-cat-chips">
+                    {% for cat in nav_categories %}
+                        <a href="{{ cat.get_absolute_url }}" class="chip">{{ cat.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast / flash messages -->
+    {% if messages %}
+        <div class="toast-stack" id="toastStack" aria-live="polite">
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags|default:'info' }}">
+                    <span class="toast-icon">{% icon 'check-circle' size=18 %}</span>
+                    <p>{{ message }}</p>
+                    <button type="button" class="toast-close" aria-label="Dismiss message">{% icon 'x' size=16 %}</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Editorial footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <a href="{% url 'blog:home' %}" class="footer-brand">
+                        <span class="brand-mark" aria-hidden="true">I</span>
+                        <span>Inkwell<span class="brand-dot">.</span></span>
+                    </a>
+                    <p class="footer-tagline">An independent journal of design, code, culture, and slow living. Written with care, set in fine type, and published for curious readers.</p>
+                    <div class="footer-badges">
+                        <span class="footer-badge">{% icon 'feather' size=14 %} Django &amp; SQLite</span>
+                        <span class="footer-badge">{% icon 'sparkles' size=14 %} Independent</span>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h3 class="footer-heading">Explore</h3>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'blog:home' %}">Home</a></li>
+                        <li><a href="{% url 'blog:category_list' %}">All Categories</a></li>
+                        <li><a href="{% url 'blog:about' %}">About Inkwell</a></li>
+                        <li><a href="{% url 'blog:search' %}">Search Stories</a></li>
+                        {% if user.is_staff %}
+                            <li><a href="{% url 'blog:dashboard' %}">Studio Dashboard</a></li>
+                            <li><a href="{% url 'admin:index' %}">Admin Dashboard</a></li>
+                        {% else %}
+                            <li><a href="{% url 'blog:dashboard' %}">Dashboard</a></li>
+                            <li><a href="{% url 'admin:login' %}">Staff Sign In</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3 class="footer-heading">Categories</h3>
+                    <ul class="footer-links">
+                        {% for cat in nav_categories|slice:':6' %}
+                            <li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3 class="footer-heading">Topics</h3>
+                    <div class="footer-tags">
+                        {% for tag in nav_tags|slice:':12' %}
+                            <a href="{{ tag.get_absolute_url }}" class="footer-tag">#{{ tag.name|lower }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-watermark" aria-hidden="true">Inkwell</div>
+
+            <div class="footer-bottom">
+                <p>&copy; {% now "Y" %} Inkwell Journal. Crafted for readers, built with Django.</p>
+                <a href="#main-content" class="back-to-top">Back to top {% icon 'arrow-up-right' size=14 %}</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

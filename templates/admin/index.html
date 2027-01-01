@@ -1,0 +1,242 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
+
+{% block extrastyle %}{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard ink-index{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="ink-dash" id="content-main">
+    <!-- Hero banner -->
+    <section class="ink-hero">
+        <div class="ink-hero-text">
+            <span class="ink-hero-kicker">Content &amp; community overview</span>
+            <h1>Welcome back, {{ user.get_short_name|default:user.username }}.</h1>
+            <p>
+                {% if stats %}
+                    Your journal has <strong>{{ stats.published_posts }} published posts</strong> and
+                    <strong>{{ stats.pending_comments }} comment{{ stats.pending_comments|pluralize }} pending review</strong>.
+                {% else %}
+                    Manage stories, categories, tags, and reader comments in one place.
+                {% endif %}
+            </p>
+        </div>
+        <div class="ink-hero-actions">
+            {% if perms.blog.add_post %}
+                <a href="{% url 'admin:blog_post_add' %}" class="ink-btn ink-btn-light">+ New Post</a>
+            {% endif %}
+            <a href="{% url 'blog:dashboard' %}" class="ink-btn ink-btn-outline">Open Studio Dashboard</a>
+            <a href="{% url 'blog:home' %}" class="ink-btn ink-btn-ghost-light">View live site ↗</a>
+        </div>
+    </section>
+
+    {% if stats %}
+        <!-- Stat cards -->
+        <section class="ink-stats-grid" aria-label="Key metrics">
+            <a href="{% url 'admin:blog_post_changelist' %}" class="ink-stat-card">
+                <span class="ink-stat-icon" style="background: rgba(79,70,229,.12); color:#4F46E5;">▤</span>
+                <span class="ink-stat-num">{{ stats.total_posts }}</span>
+                <span class="ink-stat-label">Total posts</span>
+                <span class="ink-stat-sub">{{ stats.draft_posts }} draft{{ stats.draft_posts|pluralize }}</span>
+            </a>
+            <a href="{% url 'admin:blog_post_changelist' %}?is_published__exact=1" class="ink-stat-card">
+                <span class="ink-stat-icon" style="background: rgba(47,93,80,.12); color:#2F5D50;">✓</span>
+                <span class="ink-stat-num">{{ stats.published_posts }}</span>
+                <span class="ink-stat-label">Published posts</span>
+                <span class="ink-stat-sub">Live on the homepage</span>
+            </a>
+            <a href="{% url 'admin:blog_comment_changelist' %}?is_approved__exact=0" class="ink-stat-card {% if stats.pending_comments %}ink-stat-warn{% endif %}">
+                <span class="ink-stat-icon" style="background: rgba(217,155,43,.16); color:#C27D0A;">✎</span>
+                <span class="ink-stat-num">{{ stats.pending_comments }}</span>
+                <span class="ink-stat-label">Pending comments</span>
+                <span class="ink-stat-sub">{{ stats.approved_comments }} approved total</span>
+            </a>
+            <a href="{% url 'admin:blog_category_changelist' %}" class="ink-stat-card">
+                <span class="ink-stat-icon" style="background: rgba(209,73,43,.12); color:#D1492B;">❏</span>
+                <span class="ink-stat-num">{{ stats.categories_count }}</span>
+                <span class="ink-stat-label">Categories</span>
+                <span class="ink-stat-sub">{{ stats.tags_count }} tags</span>
+            </a>
+        </section>
+    {% endif %}
+
+    <!-- Main grid: recent posts + side panels -->
+    <div class="ink-grid">
+        <div class="ink-col-main">
+            {% if perms.blog.view_post %}
+                <section class="ink-panel">
+                    <div class="ink-panel-head">
+                        <h2>Recent posts</h2>
+                        <div class="ink-panel-links">
+                            <a href="{% url 'admin:blog_post_changelist' %}">All posts</a>
+                            {% if perms.blog.add_post %}
+                                <a href="{% url 'admin:blog_post_add' %}" class="ink-btn-sm">+ Add post</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="ink-table-wrap">
+                        <table class="ink-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Author</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for post in stats.recent_posts %}
+                                    <tr>
+                                        <td class="ink-title-cell">
+                                            <a href="{% url 'admin:blog_post_change' post.pk %}">{{ post.title|truncatechars:44 }}</a>
+                                        </td>
+                                        <td><span class="ink-cat-pill">{{ post.category.name }}</span></td>
+                                        <td class="ink-muted-cell">{{ post.author.get_short_name|default:post.author.username }}</td>
+                                        <td>
+                                            {% if post.is_published %}
+                                                <span class="ink-status ink-status-live">Published</span>
+                                            {% else %}
+                                                <span class="ink-status ink-status-draft">Draft</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="ink-muted-cell">{{ post.created_at|date:"M j, Y" }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="5" class="ink-empty-row">No posts yet. <a href="{% url 'admin:blog_post_add' %}">Create one now</a>.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            {% endif %}
+
+            <!-- Recent comments panel -->
+            {% if perms.blog.view_comment and stats %}
+                <section class="ink-panel">
+                    <div class="ink-panel-head">
+                        <h2>Recent comments</h2>
+                        <div class="ink-panel-links">
+                            <a href="{% url 'admin:blog_comment_changelist' %}">Manage comments</a>
+                            {% if stats.pending_comments %}
+                                <a href="{% url 'admin:blog_comment_changelist' %}?is_approved__exact=0" class="ink-btn-sm ink-btn-sm-warn">{{ stats.pending_comments }} pending</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <ul class="ink-comment-list">
+                        {% for comment in stats.recent_comments %}
+                            <li class="ink-comment-row">
+                                <div class="ink-comment-body">
+                                    <div class="ink-comment-top">
+                                        <strong>{{ comment.name }}</strong>
+                                        <span>on <a href="{% url 'admin:blog_post_change' comment.post_id %}">{{ comment.post.title|truncatechars:32 }}</a></span>
+                                    </div>
+                                    <p>{{ comment.body|truncatechars:140 }}</p>
+                                </div>
+                                <div class="ink-comment-right">
+                                    {% if comment.is_approved %}
+                                        <span class="ink-status ink-status-live">Approved</span>
+                                    {% else %}
+                                        <a href="{% url 'admin:blog_comment_change' comment.pk %}" class="ink-status ink-status-pending">Review →</a>
+                                    {% endif %}
+                                    <span class="ink-muted-cell">{{ comment.created_at|date:"M j" }}</span>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="ink-empty-row">No comments have been submitted yet.</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        </div>
+
+        <aside class="ink-col-side">
+            <!-- Quick management cards -->
+            <section class="ink-panel">
+                <div class="ink-panel-head"><h2>Content manager</h2></div>
+                <div class="ink-quick-list">
+                    {% if perms.blog.change_post %}
+                        <a href="{% url 'admin:blog_post_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">▤</span>
+                            <span class="ink-q-text"><strong>Posts</strong><small>Articles, drafts &amp; covers</small></span>
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                    {% if perms.blog.change_comment %}
+                        <a href="{% url 'admin:blog_comment_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">✎</span>
+                            <span class="ink-q-text"><strong>Comments</strong><small>Moderation &amp; approval</small></span>
+                            {% if pending_comments_count %}<span class="ink-q-badge">{{ pending_comments_count }}</span>{% endif %}
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                    {% if perms.blog.change_category %}
+                        <a href="{% url 'admin:blog_category_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">❏</span>
+                            <span class="ink-q-text"><strong>Categories</strong><small>Topic shelves</small></span>
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                    {% if perms.blog.change_tag %}
+                        <a href="{% url 'admin:blog_tag_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">#</span>
+                            <span class="ink-q-text"><strong>Tags</strong><small>Keyword labels</small></span>
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.view_user %}
+                        <a href="{% url 'admin:auth_user_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">◎</span>
+                            <span class="ink-q-text"><strong>Users</strong><small>Staff &amp; authors</small></span>
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.view_group %}
+                        <a href="{% url 'admin:auth_group_changelist' %}" class="ink-quick-item">
+                            <span class="ink-q-icon">◈</span>
+                            <span class="ink-q-text"><strong>Groups</strong><small>Roles &amp; permissions</small></span>
+                            <span class="ink-q-arrow">→</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Recent admin actions -->
+            <section class="ink-panel">
+                <div class="ink-panel-head"><h2>{% translate 'Recent actions' %}</h2></div>
+                <div class="ink-log-wrap">
+                    {% get_admin_log 8 as admin_log for_user user %}
+                    {% if admin_log %}
+                        <ul class="ink-log-list">
+                            {% for entry in admin_log %}
+                                <li class="ink-log-item">
+                                    <span class="ink-log-dot {% if entry.is_addition %}dot-add{% elif entry.is_change %}dot-change{% else %}dot-del{% endif %}"></span>
+                                    <div>
+                                        {% if entry.get_admin_url and not entry.is_deletion %}
+                                            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr|truncatechars:38 }}</a>
+                                        {% else %}
+                                            <span>{{ entry.object_repr|truncatechars:38 }}</span>
+                                        {% endif %}
+                                        <small>
+                                            {% if entry.is_addition %}Added{% elif entry.is_change %}Edited{% else %}Deleted{% endif %}
+                                            · {{ entry.action_time|date:"M j, g:i A" }}
+                                        </small>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="ink-empty-log">Your recent edits will show up here.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

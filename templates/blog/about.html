@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+
+{% block title %}About — Inkwell{% endblock %}
+
+{% block content %}
+<section class="hero about-hero">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+    <div class="container about-hero-grid">
+        <div>
+            <div class="eyebrow-pill"><span class="pulse-dot"></span> About Inkwell</div>
+            <h1 class="hero-title">Writing that respects <em>your attention.</em></h1>
+            <p class="hero-desc">
+                Inkwell is an independent journal for people who love well-made things — thoughtful software, beautiful interfaces, quiet mornings, and stories that stay with you.
+            </p>
+            <div class="hero-ctas">
+                <a href="{% url 'blog:home' %}" class="btn btn-primary btn-lg">Start reading {% icon 'arrow-right' size=18 %}</a>
+                <a href="{% url 'blog:category_list' %}" class="btn btn-ghost btn-lg">Browse topics</a>
+            </div>
+        </div>
+        <div class="about-quote-card">
+            <div class="note-icon">{% icon 'feather' size=24 %}</div>
+            <blockquote>
+                “We believe the web is at its best when it reads like a great magazine and works like a well-crafted tool.”
+            </blockquote>
+            <div class="about-quote-author">
+                <span class="avatar" style="background: #D1492B">IM</span>
+                <div>
+                    <strong>The Inkwell Editorial Desk</strong>
+                    <span>Est. {% now 'Y' %} · Written with Django</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live stats band -->
+<section class="about-stats-band">
+    <div class="container about-stats-grid">
+        <div class="about-stat-card">
+            <span class="about-stat-num">{{ about_stats.posts }}</span>
+            <span class="about-stat-label">Published essays</span>
+        </div>
+        <div class="about-stat-card">
+            <span class="about-stat-num">{{ about_stats.categories }}</span>
+            <span class="about-stat-label">Curated categories</span>
+        </div>
+        <div class="about-stat-card">
+            <span class="about-stat-num">{{ about_stats.comments }}</span>
+            <span class="about-stat-label">Approved reader notes</span>
+        </div>
+        <div class="about-stat-card">
+            <span class="about-stat-num">{{ about_stats.authors }}</span>
+            <span class="about-stat-label">Contributing writers</span>
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Our editorial principles</span>
+                <h2 class="section-title">What guides every piece we publish</h2>
+            </div>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon" style="--v-bg: rgba(209,73,43,.11); --v-color: #D1492B">{% icon 'book-open' size=22 %}</div>
+                <h3>Depth over churn</h3>
+                <p>We would rather publish one essay you underline than ten posts you skim and forget by lunch.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon" style="--v-bg: rgba(47,93,80,.11); --v-color: #2F5D50">{% icon 'sparkles' size=22 %}</div>
+                <h3>Calm by design</h3>
+                <p>No autoplay popups, no dark patterns, no infinite scroll traps. Just typography, rhythm, and breathing room.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon" style="--v-bg: rgba(79,70,229,.1); --v-color: #4F46E5">{% icon 'layers' size=22 %}</div>
+                <h3>Craft &amp; code</h3>
+                <p>Built with Django’s batteries and hand-tuned modern CSS — proof that simplicity scales beautifully.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon" style="--v-bg: rgba(183,121,31,.12); --v-color: #B7791F">{% icon 'heart' size=22 %}</div>
+                <h3>A kinder conversation</h3>
+                <p>Every reader comment is reviewed by a human so the discussion stays thoughtful, welcoming, and spam-free.</p>
+            </div>
+        </div>
+
+        <!-- CTA banner -->
+        <div class="cta-banner">
+            <div>
+                <span class="eyebrow" style="color: #F5B5A0;">Join the readership</span>
+                <h2>Find your next favorite read.</h2>
+                <p>Explore our categories or leave a note on a story that speaks to you.</p>
+            </div>
+            <div class="cta-banner-actions">
+                <a href="{% url 'blog:home' %}#stories" class="btn btn-light btn-lg">Explore latest stories {% icon 'arrow-right' size=18 %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

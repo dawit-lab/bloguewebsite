@@ -1,0 +1,41 @@
+{% load blog_extras %}
+<article class="post-card reveal">
+    <div class="card-media-wrap">
+        <a href="{{ post.get_absolute_url }}" class="card-media-link" aria-label="Read {{ post.title }}">
+            {% if post.cover_image %}
+                <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" loading="lazy" class="card-media-img">
+            {% else %}
+                <div class="media-fallback" style="--cat-color: {{ post.category.slug|cat_color }}">
+                    <span>{{ post.category.name }}</span>
+                </div>
+            {% endif %}
+        </a>
+        <a href="{% url 'blog:category_detail' post.category.slug %}" class="card-cat" style="--cat-color: {{ post.category.slug|cat_color }}">
+            {{ post.category.name }}
+        </a>
+    </div>
+
+    <div class="card-body">
+        <div class="card-meta">
+            <span>{{ post.created_at|date:"M j, Y" }}</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-readtime">{% icon 'clock' size=13 %} {{ post.read_time }} min read</span>
+        </div>
+
+        <h3 class="card-title">
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        </h3>
+
+        <p class="card-excerpt">{{ post.excerpt }}</p>
+
+        <div class="card-footer">
+            <div class="card-author">
+                <span class="avatar avatar-sm" style="background: {{ post.display_author|avatar_color }}">{{ post.display_author|initials }}</span>
+                <span class="author-name">{{ post.display_author }}</span>
+            </div>
+            <a href="{{ post.get_absolute_url }}" class="card-arrow" aria-label="Read full story: {{ post.title }}">
+                {% icon 'arrow-up-right' size=17 %}
+            </a>
+        </div>
+    </div>
+</article>

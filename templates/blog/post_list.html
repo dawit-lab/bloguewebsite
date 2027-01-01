@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+
+{% block title %}
+    {% if list_kind == 'category' %}{{ active_category.name }} — Category{% elif list_kind == 'tag' %}#{{ active_tag.name }} — Topic{% else %}Search{% if search_query %}: {{ search_query }}{% endif %}{% endif %} | Inkwell
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'blog:home' %}">Home</a>
+            <span aria-hidden="true">/</span>
+            {% if list_kind == 'category' %}
+                <a href="{% url 'blog:category_list' %}">Categories</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ active_category.name }}</span>
+            {% elif list_kind == 'tag' %}
+                <span>Topics</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">#{{ active_tag.name }}</span>
+            {% else %}
+                <span aria-current="page">Search</span>
+            {% endif %}
+        </nav>
+
+        {% if list_kind == 'category' %}
+            <div class="page-hero-icon" style="--cat-color: {{ active_category.slug|cat_color }}">{% icon 'folder' size=26 %}</div>
+            <span class="eyebrow">Category archive</span>
+            <h1 class="page-hero-title">{{ active_category.name }}</h1>
+            <p class="page-hero-desc">Exploring ideas, guides, and essays filed under <strong>{{ active_category.name }}</strong>.</p>
+        {% elif list_kind == 'tag' %}
+            <div class="page-hero-icon" style="--cat-color: #D1492B">{% icon 'tag' size=26 %}</div>
+            <span class="eyebrow">Topic tag</span>
+            <h1 class="page-hero-title">#{{ active_tag.name }}</h1>
+            <p class="page-hero-desc">Every story tagged with <strong>#{{ active_tag.name }}</strong>, gathered in one place.</p>
+        {% else %}
+            <div class="page-hero-icon" style="--cat-color: #2F5D50">{% icon 'search' size=26 %}</div>
+            <span class="eyebrow">Search the archive</span>
+            <h1 class="page-hero-title">
+                {% if search_query %}Results for “{{ search_query }}”{% else %}Search stories{% endif %}
+            </h1>
+            <p class="page-hero-desc">
+                {% if search_query %}
+                    Matching across titles, excerpts, and full article text.
+                {% else %}
+                    Enter a keyword above to search titles, excerpts, and full articles.
+                {% endif %}
+            </p>
+
+            <form action="{% url 'blog:search' %}" method="get" class="page-search-form" role="search">
+                {% icon 'search' size=19 %}
+                <input type="search" name="q" value="{{ search_query }}" placeholder="Try “Django”, “calm”, “typography”…" aria-label="Search query">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        {% endif %}
+
+        <div class="page-hero-count">
+            <span class="count-badge">{{ total_results }} {% if total_results == 1 %}story{% else %}stories{% endif %}</span>
+            <a href="{% url 'blog:home' %}" class="text-link">Clear filters {% icon 'x' size=14 %}</a>
+        </div>
+    </div>
+</section>
+
+<section class="section section-tight-top">
+    <div class="container content-layout">
+        <div class="main-col">
+            {% if page_obj.object_list %}
+                <div class="posts-grid">
+                    {% for post in page_obj %}
+                        {% include 'partials/_post_card.html' with post=post %}
+                    {% endfor %}
+                </div>
+                {% include 'partials/_pagination.html' %}
+            {% else %}
+                <div class="empty-state empty-state-large">
+                    <div class="note-icon">{% icon 'inbox' size=28 %}</div>
+                    {% if list_kind == 'search' %}
+                        <h3>No stories matched{% if search_query %} “{{ search_query }}”{% endif %}</h3>
+                        <p>Try a broader keyword like “design”, “Django”, or “travel” — or explore one of our categories.</p>
+                    {% else %}
+                        <h3>No published stories here yet</h3>
+                        <p>This shelf is still being stocked. Explore another category or tag in the meantime.</p>
+                    {% endif %}
+                    <div class="empty-actions">
+                        <a href="{% url 'blog:home' %}" class="btn btn-primary">Back to homepage</a>
+                        <a href="{% url 'blog:category_list' %}" class="btn btn-ghost">Browse categories</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        {% include 'partials/_sidebar.html' %}
+    </div>
+</section>
+{% endblock %}

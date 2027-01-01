@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load blog_extras %}
+
+{% block content %}
+<!-- Hero section -->
+<section class="hero">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div class="eyebrow-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                An independent editorial journal
+            </div>
+            <h1 class="hero-title">
+                Where curious minds <em>find their story.</em>
+            </h1>
+            <p class="hero-desc">
+                Thoughtful essays on design, code, culture, and the art of slowing down. No clickbait, no noise — just ideas worth lingering over.
+            </p>
+            <div class="hero-ctas">
+                <a href="#stories" class="btn btn-primary btn-lg">
+                    Explore stories {% icon 'arrow-right' size=18 %}
+                </a>
+                <a href="{% url 'blog:about' %}" class="btn btn-ghost btn-lg">
+                    About Inkwell
+                </a>
+                <a href="{% url 'admin:index' %}" class="btn btn-ghost btn-lg">
+                    {% icon 'settings' size=18 %} Admin
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>{{ journal_stats.posts }}</strong>
+                    <span>Published essays</span>
+                </div>
+                <div class="hero-stat-divider" aria-hidden="true"></div>
+                <div class="hero-stat">
+                    <strong>{{ journal_stats.categories }}</strong>
+                    <span>Curated topics</span>
+                </div>
+                <div class="hero-stat-divider" aria-hidden="true"></div>
+                <div class="hero-stat">
+                    <strong>{{ journal_stats.comments }}</strong>
+                    <span>Reader notes</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-featured-wrap">
+            {% if featured_post %}
+                <div class="hero-featured-decor" aria-hidden="true"></div>
+                <article class="featured-card">
+                    <a href="{{ featured_post.get_absolute_url }}" class="featured-media">
+                        {% if featured_post.cover_image %}
+                            <img src="{{ featured_post.cover_image.url }}" alt="{{ featured_post.title }}">
+                        {% else %}
+                            <div class="media-fallback" style="--cat-color: {{ featured_post.category.slug|cat_color }}"></div>
+                        {% endif %}
+                        <span class="featured-ribbon">{% icon 'sparkles' size=13 %} Featured story</span>
+                    </a>
+                    <div class="featured-body">
+                        <div class="featured-meta-top">
+                            <a href="{% url 'blog:category_detail' featured_post.category.slug %}" class="cat-badge" style="--cat-color: {{ featured_post.category.slug|cat_color }}">
+                                {{ featured_post.category.name }}
+                            </a>
+                            <span class="meta-readtime">{% icon 'clock' size=14 %} {{ featured_post.read_time }} min read</span>
+                        </div>
+                        <h2 class="featured-title">
+                            <a href="{{ featured_post.get_absolute_url }}">{{ featured_post.title }}</a>
+                        </h2>
+                        <p class="featured-excerpt">{{ featured_post.excerpt }}</p>
+                        <div class="featured-footer">
+                            <div class="featured-author">
+                                <span class="avatar" style="background: {{ featured_post.display_author|avatar_color }}">{{ featured_post.display_author|initials }}</span>
+                                <div>
+                                    <strong>{{ featured_post.display_author }}</strong>
+                                    <span>{{ featured_post.created_at|date:"F j, Y" }}</span>
+                                </div>
+                            </div>
+                            <a href="{{ featured_post.get_absolute_url }}" class="circle-link" aria-label="Read featured story">
+                                {% icon 'arrow-up-right' size=20 %}
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="featured-card featured-empty">
+                    <div class="note-icon">{% icon 'feather' size=26 %}</div>
+                    <h2>The inkwell is ready.</h2>
+                    <p>Run the <code>seed_blog</code> management command to populate sample stories instantly, or add your own in the admin.</p>
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:blog_post_add' %}" class="btn btn-primary">Write your first post</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Category quick filter bar + latest stories grid -->
+<section class="section" id="stories">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Fresh off the press</span>
+                <h2 class="section-title">Latest stories</h2>
+            </div>
+            <a href="{% url 'blog:category_list' %}" class="text-link">Browse all categories {% icon 'arrow-right' size=16 %}</a>
+        </div>
+
+        <div class="filter-pills" role="navigation" aria-label="Filter by category">
+            <a href="{% url 'blog:home' %}#stories" class="filter-pill active">All stories</a>
+            {% for cat in nav_categories %}
+                <a href="{{ cat.get_absolute_url }}" class="filter-pill">
+                    <span class="cat-dot" style="background: {{ cat.slug|cat_color }}"></span>
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="content-layout">
+            <div class="main-col">
+                <div class="posts-grid">
+                    {% for post in page_obj %}
+                        {% include 'partials/_post_card.html' with post=post %}
+                    {% empty %}
+                        <div class="empty-state">
+                            <div class="note-icon">{% icon 'book-open' size=26 %}</div>
+                            <h3>No stories published yet</h3>
+                            <p>Check back soon — our editors are sharpening their pencils.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% include 'partials/_pagination.html' %}
+            </div>
+
+            {% include 'partials/_sidebar.html' %}
+        </div>
+    </div>
+</section>
+{% endblock %}
